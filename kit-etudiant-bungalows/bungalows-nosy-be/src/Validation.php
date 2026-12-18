@@ -108,4 +108,53 @@ final class Validation
 
         return $erreurs;
     }
+        /**
+     * Vérifie la durée minimale obligatoire selon la saison.
+     */
+    public static function validerDureeMinimum(
+        string $arrivee,
+        string $depart
+    ): array {
+        $erreurs = [];
+
+        $dateArrivee = Dates::lire($arrivee);
+        $dateDepart = Dates::lire($depart);
+
+        if (
+            $dateArrivee === null
+            || $dateDepart === null
+            || $dateDepart <= $dateArrivee
+        ) {
+            $erreurs[] = "Les dates du séjour sont invalides.";
+            return $erreurs;
+        }
+
+        $nuits = Dates::nuits($arrivee, $depart);
+
+        $minimum = 1;
+
+        foreach ($nuits as $nuit) {
+            $moisJour = substr($nuit, 5);
+
+            // Période spéciale : du 24 décembre au 1er janvier inclus.
+            if ($moisJour >= '12-24' || $moisJour <= '01-01') {
+                $minimum = 5;
+                break;
+            }
+
+            // Haute saison : minimum de 3 nuits.
+            if (Tarification::estEnHauteSaison($nuit)) {
+                $minimum = 3;
+            }
+        }
+
+        $nombreNuits = count($nuits);
+
+        if ($nombreNuits < $minimum) {
+            $erreurs[] = "La durée minimale du séjour est de "
+                . $minimum . " nuits pour cette période.";
+        }
+
+        return $erreurs;
+    }
 }
