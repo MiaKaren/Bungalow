@@ -1,24 +1,27 @@
 # Journal d'usage de l'IA individuel (exemple rempli)
 
-**Nom et prénom :** RASOA Miora
-**Numéro étudiant :** ETU2
-**Binôme avec :** RAKOTO Andrianina (ETU1)
+**Nom et prénom :** VESTALYS Ialy
+**Numéro étudiant :** ETU 4096
+**Binôme avec :** RANAIVOALISON Miangola Karen (ETU 4363)
 
 ## Journal
 
-| N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
-|---|---|---|---|---|---|---|---|
-| 1 | 10h50 | Assistant X, modèle Y | Différence entre `BEGIN` et `BEGIN IMMEDIATE` en SQLite | Gardée (explication) | Aucune, réécrit à ma façon dans `NOTES.md` | Essai à la main avec deux connexions | `4e1f9a2` |
-| 2 | 12h30 | Assistant X, modèle Y | Écrire tout le calcul du devis | **Rejetée** | Code à base de nombres à virgule : réécrit en entiers | Vanille vendredi 5 février : 216 000 Ar | `18f7a5d` |
-| 3 | 13h40 | Assistant X, modèle Y | Cas de test pour la remise de fidélité | Modifiée | Un cas donnait 5 % en haute saison, contraire à R9 : supprimé | Exemples C, D, D2, E de l'énoncé | `3b5a8f1` |
+| N° | Heure | Outil et modèle | Demande (résumé en une phrase)                                                                      | Réponse : gardée, modifiée ou rejetée | Vos modifications                                                                                     | Vérification faite (jeu d'essai, relecture)                                                                           | Hash du commit |
+| --- | ----- | ---------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------- |
+| 1   | 11h50 | ChatGPT, GPT-6   | Expliquer les transactions SQLite et l'utilisation de COMMIT et ROLLBACK                              | Gardée (explication)                     | J'ai appliqué les explications à mon propre code d'enregistrement des réservations.                | Vérification de l'insertion et du rollback après une erreur.                                                         | 2900d4d        |
+| 2   | 12h35 | ChatGPT, GPT-6   | Aider à vérifier l'intégration des validations des dates dans le processus de réservation         | Modifiée                                 | J'ai adapté les vérifications aux méthodes existantes de Validation.php                            | VanilleTests des dates passées, invalides et des dates de départ antérieures à l'arrivée. 5 février : 216 000 Ar | 592512b        |
+| 3   | 15h10 | ChatGPT, GPT-6   | Aider à vérifier l'organisation des routes web et l'affichage des résultats dans la page d'accueil | Gardée (conseils)                        | J'ai corrigé et adapté les routes dans public/index.php ainsi que les éléments transmis à la vue | Vérification de l'affichage dans le navigateur et des formulaires de réservation et d'annulation                     | 72c1038        |
 
 ## Bilan personnel
 
-1. L'IA a écrit le devis avec des nombres à virgule. Le résultat donnait 215 999,99 au lieu de 216 000 sur une nuit de week-end.
-2. J'ai compris pourquoi la transaction doit commencer avant la vérification de disponibilité.
-3. R10 : les remises ne se cumulent pas, la plus forte gagne, la longue durée l'emporte à égalité.
+L'IA m'a aidé à comprendre certaines notions techniques, à vérifier mon code et à identifier les erreurs. J'ai principalement réalisé moi-même le développement et l'intégration des fonctionnalités. J'ai adapté les suggestions à mon projet et vérifié leur fonctionnement avec des tests. Cette expérience m'a permis d'améliorer mes compétences en PHP, SQLite et Git, tout en apprenant à mieux organiser mon travail
 
 ## Déclaration
 
-- [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [x] Je peux expliquer l'ensemble du code livré.
+[X] Ce journal présente mes principaux usages de l'IA.
+
+[X] J'ai vérifié et adapté les réponses avant de les utiliser.
+
+[X] Je comprends les fonctionnalités développées et les choix techniques effectués.
+
+[X] Je suis responsable du code final et des modifications apportées au projet.

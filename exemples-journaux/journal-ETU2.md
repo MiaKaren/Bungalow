@@ -1,30 +1,34 @@
 # Journal de bord individuel (exemple rempli)
 
-**Nom et prénom :** RASOA Miora
-**Numéro étudiant :** ETU2
-**Binôme avec :** RAKOTO Andrianina (ETU1)
+Nom et prénom : VESTALYS Ialy
+Numéro étudiant : ETU 4096
+Binôme avec : RANAIVOALISON Miangola Karen (ETU 4363)
 
 ## Journal
 
-| N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
-|---|---|---|---|---|---|---|
-| 1 | 18/12 10h45 | 1 | Condition de chevauchement entre deux périodes (R2) | `4e1f9a2` | Tableau à la main : 4 cas sur 4 | Dessin de deux segments fait sur papier avant de coder |
-| 2 | 18/12 11h05 | 1 | Requête SQL de disponibilité, réservations confirmées | `b73c0d8` | Ylang 13 → 15 janvier : refus | Réservation annulée encore bloquante, filtre sur le statut ajouté |
-| 3 | 18/12 11h55 | 1 | Fermetures dans la disponibilité | `7d8e3f4` | Vanille 8 → 10 mars : accepté | Bornes identiques à celles des réservations |
-| 4 | 18/12 13h30 | 2 | Séjour minimal (R7) | `d4c2e76` | 24 → 27 décembre 2027 : refus | La boucle sur les nuits ne s'arrête pas à la première nuit de haute saison |
-| 5 | 18/12 14h10 | 2 | Remises, non-cumul, fidélité (R8 à R10) | `3b5a8f1` | Exemples C, D, D2, E | Fidélité absente en haute saison, testée sur E |
-| 6 | 18/12 14h40 | 2 | Taxe et acompte (R11, R12) | `f6e07c3` | Exemples G et H | Acompte arrondi au millier supérieur |
+| N° | Date et heure | Niveau | Tâche réalisée                                                                     | Hash du commit | Jeu d'essai vérifié                                                                                                      | Remarque                                                                                                                                                                  |
+| --- | ------------- | ------ | ------------------------------------------------------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | 18/12 11h     | 1      | Vérification des disponibilités des bungalows (R2)                                  | 3293c97        | Vérification des périodes disponibles, indisponibles, des chevauchements et des dates adjacentes.                        | Création de `<span>Disponibilite.php</span>` pour contrôler les disponibilités des bungalows.                                                                        |
+| 2   | 18/12 11h45   | 2      | Calcul des remises et du devis (R8 à R12)                                            | 43c708f        | Calcul du prix, des remises, de la taxe de séjour et de l'acompte.                                                        | Création de `<span>CalculDevis.php</span>` avec les différents calculs financiers.                                                                                    |
+| 3   | 18/12 12h30   | 3      | Enregistrement transactionnel des réservations (R9 et R15)                           | 2900d4d        | Enregistrement d'une réservation, refus des demandes invalides et gestion des erreurs SQL.                                | Utilisation des transactions SQLite pour éviter les réservations incomplètes et garantir la cohérence des données.                                                   |
+| 4   | 18/12 13h     | 1      | Intégration de la validation des dates (R1)                                          | 592512b        | Vérification des dates d'arrivée et de départ, des dates passées et des dates invalides.                               | Récupération et intégration du travail de la Personne A dans la partie B.                                                                                              |
+| 5   | 18/12 13h40   | 1      | Intégration du contrôle de capacité et des règles de durée (R3, R4, R7)          | 72c1038        | Vérification du nombre d'adultes, d'enfants, de la capacité du bungalow et de la durée minimale et maximale du séjour. | Réutilisation de `<span>Validation.php</span>`, développé par la Personne A, et intégration des validations dans le processus de réservation.                      |
+| 6   | 18/12 14h20   | 2      | Intégration de la tarification saisonnière et des majorations de week-end (R5, R6). | 72c1038        | Vérification des tarifs de haute, moyenne et basse saison ainsi que des majorations du vendredi et du samedi.             | Réutilisation de `<span>Tarification.php</span>`, développé par la Personne A, et intégration dans le calcul du devis.                                              |
+| 7   | 18/12 15h     | 3      | Intégration de l'annulation et du calcul des remboursements (R13, R14).              | 72c1038        | Vérification des différents seuils de pénalité, des remboursements, du reste dû et du refus des doubles annulations.  | Intégration de `<span>Annulation.php</span>` dans `<span>Reservation.php</span>` avec gestion transactionnelle de l'annulation.                                      |
+| 8   | 18/12 16h     | 1,2,3  | Intégration des routes web et vérification de l'application dans le navigateur.     | 72c1038        | Vérification de l'affichage de la page d'accueil, du formulaire, du devis, des réservations et de leur annulation.       | Intégration des routes `<span>/devis</span>`, `<span>/reserver</span>` et `<span>/annuler/@id</span>`. Vérification du fonctionnement général de l'application. |
 
 ## Relectures croisées
 
-| Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
-|---|---|---|---|
-| 1 | `91d2e6c` | Le contrôle de date mélange lecture et règle métier : séparer | `2a6b9c0` |
+| Niveau | Hash relu   | Remarque faite à l'autre                                      | Suite donnée (hash)                                                                        |
+| ------ | ----------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 1      | `b67181c` | Validation des dates de réservation.                          | Intégration dans `<span>Reservation.php</span>` (`<span>592512b</span>`).              |
+| 2      | `64e8e0e` | Vérification de la tarification saisonnière.                 | Intégration de `<span>Tarification.php</span>` dans le calcul du devis (B4).             |
+| 3      | `e8fd68d` | Vérification du calcul des pénalités et des remboursements. | Intégration de `<span>Annulation.php</span>` dans `<span>Reservation.php</span>` (B4). |
 
 ## Étiquettes de fin de niveau posées par moi
 
-| Niveau | Étiquette Git | Hash |
-|---|---|---|
-| 1 | | |
-| 2 | `niveau-2` | `f6e07c3` |
-| 3 | | |
+| Niveau | Étiquette Git | Hash    |
+| ------ | -------------- | ------- |
+| 1      | niveau-1       | 2a6b9c0 |
+| 2      |                |         |
+| 3      |                |         |

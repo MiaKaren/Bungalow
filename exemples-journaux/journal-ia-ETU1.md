@@ -1,24 +1,32 @@
 # Journal d'usage de l'IA individuel (exemple rempli)
 
-**Nom et prénom :** RAKOTO Andrianina
-**Numéro étudiant :** ETU1
-**Binôme avec :** RASOA Miora (ETU2)
+**Nom et prénom :** RANAIVOALISON Miangola Karen
+**Numéro étudiant :** ETU4363
+**Binôme avec :** VESTALYS Ialy (ETU 4096)
 
 ## Journal
 
-| N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
-|---|---|---|---|---|---|---|---|
-| 1 | 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` : le départ et l'arrivée du même jour étaient refusés | Tableau de l'énoncé : 4 cas sur 4, essai Ylang 14 → 16 janvier | `b73c0d8` |
-| 2 | 11h35 | Assistant X, modèle Y | Pourquoi `2027-2-5` est acceptée par ma validation | Gardée | Lecture stricte du format avec `Dates::lire` | Jeu d'essai « départ = arrivée » et essai avec `curl` | `91d2e6c` |
-| 3 | 15h05 | Assistant X, modèle Y | Seuils d'annulation en haute saison | Modifiée | Seuil de 14 jours mal placé : refait avec ma table de décision | Annulations du 28 juillet et du 7 août 2027 | `2a6b9c0` |
+| N° | Heure | Outil et modèle | Demande (résumé en une phrase)                                         | Réponse : gardée, modifiée ou rejetée | Vos modifications                                                          | Vérification faite (jeu d'essai, relecture)                               | Hash du commit |
+| --- | ----- | ---------------- | ------------------------------------------------------------------------ | ----------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------- |
+| 1   | 11h10 | ChatGPT – GPT-6 | Comprendre comment vérifier les dates d'une réservation.               | Modifiée                                 | adapté les conditions de validation pour respecter les règles du projet. | Tests avec des dates valides, passées et des formats incorrects.          | b7afd4a        |
+| 2   | 11h35 | ChatGPT – GPT-6 | Comprendre comment contrôler la capacité maximale d'un bungalow.       | Gardée rt adapté"                       | intégré la vérification en fonction du nombre de personnes autorisé.   | Test avec un nombre de personnes inférieur et supérieur à la capacité. | 2030f37        |
+| 3   | 15h05 | ChatGPT – GPT-6 | Comprendre le calcul des pénalités et des remboursements d'annulation. | Modifiée                                 | adapté les calculs en fonction du montant payé et de la pénalité.      | Tests avec différents montants payés et dates d'annulation.              | e8fd68d        |
+
+| Comprendre comment vérifier les dates d'une réservation |
+| --------------------------------------------------------- |
+
+| Comprendre comment vérifier les dates d'une réservation |
+| --------------------------------------------------------- |
 
 ## Bilan personnel
 
-1. L'IA a proposé `<=` pour le chevauchement. Je l'ai repéré avec le tableau fait à la main avant de coder : le cas « 10 → 14 et 14 → 16 » devait donner « pas de chevauchement ».
-2. J'ai compris pourquoi la comparaison de textes `AAAA-MM-JJ` fonctionne pour les dates.
-3. R14 : seule la nuit d'arrivée décide de la saison de l'annulation, pas le reste du séjour.
+1. ChatGPT m'a aidée à mieux comprendre les conditions de validation des dates et les règles de réservation. J'ai ensuite adapté les propositions à la structure de mon projet.
+2. Pour les tarifs, j'ai utilisé les explications de l'IA pour mieux comprendre les coefficients saisonniers et la majoration du week-end, puis j'ai intégré et testé les calculs.
+3. Pour la durée minimale du séjour, j'ai travaillé sur les conditions à appliquer selon les périodes et vérifié leur fonctionnement avec plusieurs cas de test.
+4. Pour les annulations, l'IA m'a aidée à comprendre les seuils de pénalité et la logique de remboursement. J'ai ensuite vérifié les calculs avec différents scénarios.
+5. 
 
 ## Déclaration
 
-- [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [x] Je peux expliquer l'ensemble du code livré.
+- [X] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
+- [X] Je peux expliquer l'ensemble du code livré.
