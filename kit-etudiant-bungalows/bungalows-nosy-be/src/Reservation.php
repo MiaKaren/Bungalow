@@ -49,6 +49,39 @@ final class Reservation
                 throw new InvalidArgumentException('Le bungalow demandé n’existe pas.');
             }
 
+            // Vérification des dates avec la classe de la personne A (R1).
+            $erreursDates = Validation::validerDates(
+                (string) ($demande['arrivee'] ?? ''),
+                (string) ($demande['depart'] ?? ''),
+                $jour
+            );
+
+            if ($erreursDates !== []) {
+                throw new InvalidArgumentException(implode(' ', $erreursDates));
+            }
+
+            // Vérification de la capacité avec la classe de la personne A.
+            $erreursCapacite = Validation::validerCapacite(
+                (int) ($demande['adultes'] ?? 0),
+                (int) ($demande['enfants'] ?? 0),
+                (int) $capacite
+            );
+
+            if ($erreursCapacite !== []) {
+                throw new InvalidArgumentException(implode(' ', $erreursCapacite));
+            }
+
+            // Vérification du nombre d'adultes et de la durée maximale.
+            $erreursDuree = Validation::validerDureeSejour(
+                (string) $demande['arrivee'],
+                (string) $demande['depart'],
+                (int) ($demande['adultes'] ?? 0)
+            );
+
+            if ($erreursDuree !== []) {
+                throw new InvalidArgumentException(implode(' ', $erreursDuree));
+            }
+
             $validation = ($this->validerSejour)(
                 $demande,
                 $jour,
@@ -60,9 +93,28 @@ final class Reservation
                 throw new InvalidArgumentException(implode(' ', $erreurs));
             }
 
-            $minimum = ($this->verifierSejourMinimum)((string) $demande['arrivee'], (string) $demande['depart']);
+            // R7 : validation officielle de la durée minimale selon la saison.
+            $erreursMinimum = Validation::validerDureeMinimum(
+                (string) $demande['arrivee'],
+                (string) $demande['depart']
+            );
+
+            if ($erreursMinimum !== []) {
+                throw new InvalidArgumentException(implode(' ', $erreursMinimum));
+            }
+
+            // Conservation du callback pour les tests et la compatibilité B3/B4.
+            $minimum = ($this->verifierSejourMinimum)(
+                (string) $demande['arrivee'],
+                (string) $demande['depart']
+            );
+
             if ($minimum !== true) {
-                throw new InvalidArgumentException(is_string($minimum) ? $minimum : 'La durée minimale du séjour n’est pas respectée.');
+                throw new InvalidArgumentException(
+                    is_string($minimum)
+                        ? $minimum
+                        : 'La durée minimale du séjour n’est pas respectée.'
+                );
             }
 
             $etat = $this->disponibilite->verifier(
@@ -111,4 +163,106 @@ final class Reservation
             return ['succes' => false, 'message' => $e->getMessage()];
         }
     }
+
+    /**
+     * Annule une réservation et calcule la pénalité et le remboursement.
+     * R13, R14 et traitement transactionnel.
+     */
+    public function annuler(int $id, string $jour): array
+    {
+        $transactionOuverte = false;
+
+        try {
+            if ($id <= 0) {
+                throw new InvalidArgumentException('Identifiant de réservation invalide.');
+            }
+
+            if (Dates::lire($jour) === null) {
+                throw new InvalidArgumentException('Date d’annulation invalide.');
+            }
+
+            $this->db->exec('BEGIN IMMEDIATE');
+            $transactionOuverte = true;
+
+            $requete = $this->db->prepare(
+                'SELECT id, arrivee, depart, statut, net, verse
+                 FROM reservation
+                 WHERE id = :id'
+            );
+
+            $requete->execute([':id' => $id]);
+            $reservation = $requete->fetch(PDO::FETCH_ASSOC);
+
+            if ($reservation === false) {
+                throw new InvalidArgumentException('La réservation demandée n’existe pas.');
+            }
+
+            if ($reservation['statut'] !== 'CONFIRMEE') {
+                throw new InvalidArgumentException('Cette réservation est déjà annulée.');
+            }
+
+            if ($jour >= $reservation['depart']) {
+                throw new InvalidArgumentException(
+                    'Une réservation ne peut plus être annulée à partir de sa date de départ.'
+                );
+            }
+
+            $calcul = Annulation::calculer(
+                (int) $reservation['net'],
+                (int) $reservation['verse'],
+                (string) $reservation['arrivee'],
+                $jour
+            );
+
+            $miseAJour = $this->db->prepare(
+                "UPDATE reservation
+                 SET statut = 'ANNULEE',
+                     penalite = :penalite,
+                     remboursement = :remboursement,
+                     annulee_le = :annulee_le
+                 WHERE id = :id AND statut = 'CONFIRMEE'"
+            );
+
+            $miseAJour->execute([
+                ':penalite' => $calcul['penalite'],
+                ':remboursement' => $calcul['remboursement'],
+                ':annulee_le' => $jour,
+                ':id' => $id,
+            ]);
+
+            if ($miseAJour->rowCount() !== 1) {
+                throw new InvalidArgumentException(
+                    'La réservation n’a pas pu être annulée.'
+                );
+            }
+
+            $this->db->exec('COMMIT');
+            $transactionOuverte = false;
+
+            return [
+                'succes' => true,
+                'message' => 'Réservation annulée.',
+                'id' => $id,
+                'taux' => $calcul['taux'],
+                'penalite' => $calcul['penalite'],
+                'remboursement' => $calcul['remboursement'],
+                'reste_du' => $calcul['reste_du'],
+            ];
+
+        } catch (Throwable $e) {
+            if ($transactionOuverte) {
+                try {
+                    $this->db->exec('ROLLBACK');
+                } catch (Throwable $rollbackErreur) {
+                    // Ne pas masquer l'erreur initiale.
+                }
+            }
+
+            return [
+                'succes' => false,
+                'message' => $e->getMessage(),
+            ];
+        }
+    }
+
 }

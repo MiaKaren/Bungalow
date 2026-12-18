@@ -135,5 +135,103 @@ $nombreApresSQL = (int) $db->query('SELECT COUNT(*) FROM reservation')->fetchCol
 $verifier($resultatSQL['succes'] === false, 'erreur SQL pendant insertion');
 $verifier($nombreApresSQL === $nombreAvant, 'rollback après erreur SQL');
 
+// Tests de la validation des dates de la personne A (R1).
+$reservationDates = new Reservation(
+    $db,
+    $disponibilite,
+    $calcul,
+    fn (array $d, string $jour, int $capacite) => true,
+    fn (string $a, string $d) => true
+);
+
+$demandeDateInvalide = $demande;
+$demandeDateInvalide['arrivee'] = '2026-12-30';
+$demandeDateInvalide['depart'] = '2027-01-02';
+
+$resultatDatePasse = $reservationDates->enregistrer(
+    $demandeDateInvalide,
+    '2027-01-01'
+);
+$verifier($resultatDatePasse['succes'] === false, 'date d’arrivée dans le passé refusée');
+
+$demandeDateInvalide['arrivee'] = '2027-02-30';
+$demandeDateInvalide['depart'] = '2027-03-02';
+
+$resultatDateImpossible = $reservationDates->enregistrer(
+    $demandeDateInvalide,
+    '2027-01-01'
+);
+$verifier($resultatDateImpossible['succes'] === false, 'date inexistante refusée');
+
+$demandeDateInvalide['arrivee'] = '2027-04-10';
+$demandeDateInvalide['depart'] = '2027-04-09';
+
+$resultatDepartInvalide = $reservationDates->enregistrer(
+    $demandeDateInvalide,
+    '2027-01-01'
+);
+$verifier($resultatDepartInvalide['succes'] === false, 'départ antérieur à l’arrivée refusé');
+
+
+// Tests des validations de capacité et de durée de la personne A.
+$reservationValidationsA = new Reservation(
+    $db,
+    $disponibilite,
+    $calcul,
+    fn (array $d, string $jour, int $capacite) => true,
+    fn (string $a, string $d) => true
+);
+
+// Capacité insuffisante : 5 adultes pour un bungalow de 4 places.
+$demandeCapacite = $demande;
+$demandeCapacite['arrivee'] = '2027-05-01';
+$demandeCapacite['depart'] = '2027-05-03';
+$demandeCapacite['adultes'] = 5;
+$demandeCapacite['enfants'] = 0;
+
+$resultatCapacite = $reservationValidationsA->enregistrer(
+    $demandeCapacite,
+    '2027-01-01'
+);
+$verifier($resultatCapacite['succes'] === false, 'capacité insuffisante refusée');
+
+// Nombre négatif d'adultes.
+$demandeNegative = $demande;
+$demandeNegative['arrivee'] = '2027-05-01';
+$demandeNegative['depart'] = '2027-05-03';
+$demandeNegative['adultes'] = -1;
+
+$resultatNegatif = $reservationValidationsA->enregistrer(
+    $demandeNegative,
+    '2027-01-01'
+);
+$verifier($resultatNegatif['succes'] === false, 'nombre négatif de personnes refusé');
+
+// Aucun adulte.
+$demandeSansAdulte = $demande;
+$demandeSansAdulte['arrivee'] = '2027-05-01';
+$demandeSansAdulte['depart'] = '2027-05-03';
+$demandeSansAdulte['adultes'] = 0;
+$demandeSansAdulte['enfants'] = 2;
+
+$resultatSansAdulte = $reservationValidationsA->enregistrer(
+    $demandeSansAdulte,
+    '2027-01-01'
+);
+$verifier($resultatSansAdulte['succes'] === false, 'réservation sans adulte refusée');
+
+// Séjour supérieur à 30 nuits.
+$demandeLongue = $demande;
+$demandeLongue['arrivee'] = '2027-05-01';
+$demandeLongue['depart'] = '2027-06-02';
+$demandeLongue['adultes'] = 2;
+$demandeLongue['enfants'] = 0;
+
+$resultatLong = $reservationValidationsA->enregistrer(
+    $demandeLongue,
+    '2027-01-01'
+);
+$verifier($resultatLong['succes'] === false, 'séjour supérieur à 30 nuits refusé');
+
 echo "\nTotal : $tests tests, " . count($echecs) . " échec(s).\n";
 exit(count($echecs) === 0 ? 0 : 1);
