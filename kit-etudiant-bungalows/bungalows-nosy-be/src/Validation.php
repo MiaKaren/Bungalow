@@ -7,8 +7,6 @@ final class Validation
 {
     /**
      * Vérifie les dates d'un séjour.
-     *
-     * @return array Liste des erreurs. Un tableau vide signifie que les dates sont valides.
      */
     public static function validerDates(
         string $arrivee,
@@ -47,6 +45,35 @@ final class Validation
             && $dateDepart <= $dateArrivee
         ) {
             $erreurs[] = "La date de départ doit être après la date d'arrivée.";
+        }
+
+        return $erreurs;
+    }
+
+    /**
+     * Vérifie que le nombre de personnes respecte la capacité du bungalow.
+     */
+    public static function validerCapacite(
+        int $adultes,
+        int $enfants,
+        int $capacite
+    ): array {
+        $erreurs = [];
+
+        if ($adultes < 0 || $enfants < 0) {
+            $erreurs[] = "Le nombre d'adultes et d'enfants ne peut pas être négatif.";
+            return $erreurs;
+        }
+
+        if ($capacite <= 0) {
+            $erreurs[] = "La capacité du bungalow doit être supérieure à zéro.";
+            return $erreurs;
+        }
+
+        $personnesNecessaires = $adultes + (int) ceil($enfants / 2);
+
+        if ($personnesNecessaires > $capacite) {
+            $erreurs[] = "La capacité du bungalow est insuffisante.";
         }
 
         return $erreurs;
