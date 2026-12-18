@@ -66,4 +66,30 @@ final class Tarification
     {
         return self::coefficientSaison($date) === 1.50;
     }
+        /**
+     * Calcule le prix d'une nuit en tenant compte de la saison
+     * et de la majoration du vendredi et du samedi.
+     */
+    public static function calculerPrixNuit(
+        int $prixBase,
+        string $date
+    ): int {
+        if ($prixBase <= 0) {
+            throw new \InvalidArgumentException(
+                "Le prix de base doit être supérieur à zéro."
+            );
+        }
+
+        $coefficientSaison = self::coefficientSaison($date);
+
+        $jourSemaine = (int) Dates::lire($date)->format('N');
+
+        $coefficientWeekEnd = in_array($jourSemaine, [5, 6], true)
+            ? 1.20
+            : 1.00;
+
+        return (int) round(
+            $prixBase * $coefficientSaison * $coefficientWeekEnd
+        );
+    }
 }
